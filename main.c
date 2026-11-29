@@ -2,21 +2,104 @@
 #include <locale.h>
 #include <stdio.h>
 #include <math.h>
-#define N_VALUES 5
-#define K_DERIV  2
+
 #define L_THRESHOLD 1.0
-int compute_and_check(const char* name);
+
+double read_value(int index);
+double calc_q(double current, double previous);
+int check_state(double q, int* run);
+
 int main(void)
 {
     setlocale(LC_ALL, "Russian");
 
-    printf("Программа контроля облачной инфраструктуры (этап 1).\n");
-    printf("Для каждого компонента введите %d значений X[1..%d].\n", N_VALUES, N_VALUES);
-    int a = compute_and_check("APP");
-    int b = compute_and_check("SSD");
-    int c = compute_and_check("LOG");
+    printf("Программа контроля облачной инфраструктуры.\n");
+    printf("Рассчитывает производные показатели и определяет состояние компонентов.\n\n");
 
-    printf("\nПроверка инцидента (Два из трёх):\n");
+    int a, b, c;
+    int run;
+    double x1, x2, x3, x4, x5;
+    double q3, q4, q5;
+    int warn;
+    int i;
+
+    /* --- Компонент APP --- */
+    printf("APP:\n");
+    x1 = read_value(1);
+    x2 = read_value(2);
+    x3 = read_value(3);
+    x4 = read_value(4);
+    x5 = read_value(5);
+
+    q3 = calc_q(x3, x1);
+    q4 = calc_q(x4, x2);
+    q5 = calc_q(x5, x3);
+
+    run = 0; warn = 0;
+    if (check_state(q3, &run)) { warn = 1; printf("  Q[3] = %.6f  ПРЕДУПРЕЖДЕНИЕ\n", q3); }
+    else { printf("  Q[3] = %.6f  НОРМА\n", q3); }
+
+    if (check_state(q4, &run)) { warn = 1; printf("  Q[4] = %.6f  ПРЕДУПРЕЖДЕНИЕ\n", q4); }
+    else { printf("  Q[4] = %.6f  НОРМА\n", q4); }
+
+    if (check_state(q5, &run)) { warn = 1; printf("  Q[5] = %.6f  ПРЕДУПРЕЖДЕНИЕ\n", q5); }
+    else { printf("  Q[5] = %.6f  НОРМА\n", q5); }
+
+    a = warn;
+    printf("  Состояние: %s\n\n", warn ? "ПРЕДУПРЕЖДЕНИЕ" : "НОРМА");
+
+    /* --- Компонент SSD --- */
+    printf("SSD:\n");
+    x1 = read_value(1);
+    x2 = read_value(2);
+    x3 = read_value(3);
+    x4 = read_value(4);
+    x5 = read_value(5);
+
+    q3 = calc_q(x3, x1);
+    q4 = calc_q(x4, x2);
+    q5 = calc_q(x5, x3);
+
+    run = 0; warn = 0;
+    if (check_state(q3, &run)) { warn = 1; printf("  Q[3] = %.6f  ПРЕДУПРЕЖДЕНИЕ\n", q3); }
+    else { printf("  Q[3] = %.6f  НОРМА\n", q3); }
+
+    if (check_state(q4, &run)) { warn = 1; printf("  Q[4] = %.6f  ПРЕДУПРЕЖДЕНИЕ\n", q4); }
+    else { printf("  Q[4] = %.6f  НОРМА\n", q4); }
+
+    if (check_state(q5, &run)) { warn = 1; printf("  Q[5] = %.6f  ПРЕДУПРЕЖДЕНИЕ\n", q5); }
+    else { printf("  Q[5] = %.6f  НОРМА\n", q5); }
+
+    b = warn;
+    printf("  Состояние: %s\n\n", warn ? "ПРЕДУПРЕЖДЕНИЕ" : "НОРМА");
+
+    /* --- Компонент LOG --- */
+    printf("LOG:\n");
+    x1 = read_value(1);
+    x2 = read_value(2);
+    x3 = read_value(3);
+    x4 = read_value(4);
+    x5 = read_value(5);
+
+    q3 = calc_q(x3, x1);
+    q4 = calc_q(x4, x2);
+    q5 = calc_q(x5, x3);
+
+    run = 0; warn = 0;
+    if (check_state(q3, &run)) { warn = 1; printf("  Q[3] = %.6f  ПРЕДУПРЕЖДЕНИЕ\n", q3); }
+    else { printf("  Q[3] = %.6f  НОРМА\n", q3); }
+
+    if (check_state(q4, &run)) { warn = 1; printf("  Q[4] = %.6f  ПРЕДУПРЕЖДЕНИЕ\n", q4); }
+    else { printf("  Q[4] = %.6f  НОРМА\n", q4); }
+
+    if (check_state(q5, &run)) { warn = 1; printf("  Q[5] = %.6f  ПРЕДУПРЕЖДЕНИЕ\n", q5); }
+    else { printf("  Q[5] = %.6f  НОРМА\n", q5); }
+
+    c = warn;
+    printf("  Состояние: %s\n\n", warn ? "ПРЕДУПРЕЖДЕНИЕ" : "НОРМА");
+
+    /* --- Проверка инцидента (Два из трёх) --- */
+    printf("Проверка инцидента (Два из трёх):\n");
     if ((a && b) || (a && c) || (b && c))
         printf("Инцидент зафиксирован!\n");
     else
@@ -24,45 +107,41 @@ int main(void)
 
     return 0;
 }
-int compute_and_check(const char* name)
-{
-    double x[N_VALUES];
-    int run = 0;
-    int warn = 0;
-    printf("\n%s:\n", name);
-    for (int i = 0; i < N_VALUES; i++) {
-        printf("  X[%d] = ", i + 1);
-        if (scanf("%lf", &x[i]) != 1) {
-            printf("  Ошибка ввода.\n");
-            return 0;
-        }
-    }
-    for (int i = K_DERIV; i < N_VALUES; i++) {
-        double q;
-        if (x[i - K_DERIV] == 0.0) {
-            printf("  Q[%d] = ОШИБКА (X[%d] = 0)\n", i + 1, i - K_DERIV + 1);
-            run = 0;
-            continue;
-        }
-        double d = (x[i] - x[i - K_DERIV]) / x[i - K_DERIV];
-        q = d * d;
 
-        if (fabs(q) > L_THRESHOLD) {
-            run++;
-            if (run >= 2) {
-                warn = 1;
-                printf("  Q[%d] = %.6f  ПРЕДУПРЕЖДЕНИЕ\n", i + 1, q);
-            }
-            else {
-                printf("  Q[%d] = %.6f  норма (серия 1)\n", i + 1, q);
-            }
-        }
-        else {
-            run = 0;
-            printf("  Q[%d] = %.6f  НОРМА\n", i + 1, q);
-        }
+double read_value(int index)
+{
+    double val;
+    printf("  X[%d] = ", index);
+    if (scanf("%lf", &val) != 1) {
+        printf("  Ошибка ввода!\n");
+        return 0.0;
     }
-    printf("  Состояние: %s\n", warn ? "ПРЕДУПРЕЖДЕНИЕ" : "НОРМА");
-    return warn;
+    return val;
+}
+
+double calc_q(double current, double previous)
+{
+    double d;
+    if (previous == 0.0) {
+        return NAN; /* Защита от деления на ноль */
+    }
+    d = (current - previous) / previous;
+    return d * d;
+}
+
+int check_state(double q, int* run)
+{
+    if (isnan(q)) {
+        *run = 0;
+        return 0;
+    }
+    if (fabs(q) > L_THRESHOLD) {
+        (*run)++;
+        if (*run >= 2) return 1;
+    }
+    else {
+        *run = 0;
+    }
+    return 0;
 }
 
