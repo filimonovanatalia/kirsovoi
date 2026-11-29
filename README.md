@@ -73,7 +73,8 @@ $$
 
 ## 7. Вывод программы и сравнение с ручным расчётом
 
-<img width="1444" height="1024" alt="image" src="https://github.com/user-attachments/assets/c59682b4-deb3-4282-be25-219e13e976b7" />
+<img width="1186" height="925" alt="image" src="https://github.com/user-attachments/assets/f7a7717a-4f08-4c73-95c5-80814eba153c" />
+
 
 ```
 Программа контроля облачной инфраструктуры.
