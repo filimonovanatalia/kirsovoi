@@ -101,6 +101,8 @@ typedef struct { int time; int type; float value; } Incident;
 **Инцидент:** ни один компонент не перешел в «ПРЕДУПРЕЖДЕНИЕ», значит правило «Два из трёх» не сработало. Инцидентов нет.
 
 ### Вывод программы
+<img width="1444" height="1024" alt="image" src="https://github.com/user-attachments/assets/c59682b4-deb3-4282-be25-219e13e976b7" />
+
 ```
 APP:
 X[1] = 53.8
@@ -135,7 +137,7 @@ Q[5]=0.015525 НОРМА
  Проверка инцидента (Два из трёх)
 Инцидентов не обнаружено. Все системы в норме.
 
-C:\Users\User\source\repos\kirsovoi\x64\Debug\kirsovoi.exe (процесс 12068) завершил работу с кодом 0 (0x0).
+C:\Users\User\source\repos\kirsovoi\x64\Debug\kirsovoi.exe (процесс 13196) завершил работу с кодом 0 (0x0).
 Нажмите любую клавишу, чтобы закрыть это окно:
 ```
 
