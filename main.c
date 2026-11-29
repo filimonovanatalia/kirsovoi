@@ -1,68 +1,68 @@
+п»ї#define _CRT_SECURE_NO_WARNINGS
 #include <locale.h>
 #include <stdio.h>
 #include <math.h>
-
-int measurement(const char* name);
-
-int main()
+#define N_VALUES 5
+#define K_DERIV  2
+#define L_THRESHOLD 1.0
+int compute_and_check(const char* name);
+int main(void)
 {
-    setlocale(LC_CTYPE, "RUS");
-    int a = measurement("APP");
-    int b = measurement("SSD");
-    int c = measurement("LOG");
+    setlocale(LC_ALL, "Russian");
 
-    printf("\n Проверка инцидента (Два из трёх) \n");
+    printf("РџСЂРѕРіСЂР°РјРјР° РєРѕРЅС‚СЂРѕР»СЏ РѕР±Р»Р°С‡РЅРѕР№ РёРЅС„СЂР°СЃС‚СЂСѓРєС‚СѓСЂС‹ (СЌС‚Р°Рї 1).\n");
+    printf("Р”Р»СЏ РєР°Р¶РґРѕРіРѕ РєРѕРјРїРѕРЅРµРЅС‚Р° РІРІРµРґРёС‚Рµ %d Р·РЅР°С‡РµРЅРёР№ X[1..%d].\n", N_VALUES, N_VALUES);
+    int a = compute_and_check("APP");
+    int b = compute_and_check("SSD");
+    int c = compute_and_check("LOG");
+
+    printf("\nРџСЂРѕРІРµСЂРєР° РёРЅС†РёРґРµРЅС‚Р° (Р”РІР° РёР· С‚СЂС‘С…):\n");
     if ((a && b) || (a && c) || (b && c))
-    {
-        printf("Инцидент зафиксирован!\n");
-    }
+        printf("РРЅС†РёРґРµРЅС‚ Р·Р°С„РёРєСЃРёСЂРѕРІР°РЅ!\n");
     else
-    {
-        printf("Инцидентов не обнаружено. Все системы в норме.\n");
-    }
+        printf("РРЅС†РёРґРµРЅС‚РѕРІ РЅРµ РѕР±РЅР°СЂСѓР¶РµРЅРѕ. Р’СЃРµ СЃРёСЃС‚РµРјС‹ РІ РЅРѕСЂРјРµ.\n");
 
     return 0;
 }
-int measurement(const char* name)
+int compute_and_check(const char* name)
 {
+    double x[N_VALUES];
     int run = 0;
     int warn = 0;
-    double x1, x2, x3, Q;
     printf("\n%s:\n", name);
-    printf("X[1] = ");
-    scanf("%lf", &x1);
-    printf("X[2] = ");
-    scanf("%lf", &x2);
-    for (int i = 2; i < 5; i++)
-    {
-        printf("X[%d] = ", i + 1);
-        scanf("%lf", &x3);
-
-        if (x1 != 0) {
-            Q = (x3 - x1) / x1;
-            Q = Q * Q;
-        }
-        else {
-            Q = 0;
-        }
-        x1 = x2;
-        x2 = x3;
-        if (Q > 1.0)
-        {
-            run = run + 1;
-            if (run >= 2)
-            {
-                warn = 1;
-                printf("Q[%d]=%.6f ПРЕДУПРЕЖДЕНИЕ\n", i + 1, Q);
-            }
-            else
-                printf("Q[%d]=%.6f норма для двух измерений\n", i + 1, Q);
-        }
-        else
-        {
-            run = 0;
-            printf("Q[%d]=%.6f НОРМА\n", i + 1, Q);
+    for (int i = 0; i < N_VALUES; i++) {
+        printf("  X[%d] = ", i + 1);
+        if (scanf("%lf", &x[i]) != 1) {
+            printf("  РћС€РёР±РєР° РІРІРѕРґР°.\n");
+            return 0;
         }
     }
+    for (int i = K_DERIV; i < N_VALUES; i++) {
+        double q;
+        if (x[i - K_DERIV] == 0.0) {
+            printf("  Q[%d] = РћРЁРР‘РљРђ (X[%d] = 0)\n", i + 1, i - K_DERIV + 1);
+            run = 0;
+            continue;
+        }
+        double d = (x[i] - x[i - K_DERIV]) / x[i - K_DERIV];
+        q = d * d;
+
+        if (fabs(q) > L_THRESHOLD) {
+            run++;
+            if (run >= 2) {
+                warn = 1;
+                printf("  Q[%d] = %.6f  РџР Р•Р”РЈРџР Р•Р–Р”Р•РќРР•\n", i + 1, q);
+            }
+            else {
+                printf("  Q[%d] = %.6f  РЅРѕСЂРјР° (СЃРµСЂРёСЏ 1)\n", i + 1, q);
+            }
+        }
+        else {
+            run = 0;
+            printf("  Q[%d] = %.6f  РќРћР РњРђ\n", i + 1, q);
+        }
+    }
+    printf("  РЎРѕСЃС‚РѕСЏРЅРёРµ: %s\n", warn ? "РџР Р•Р”РЈРџР Р•Р–Р”Р•РќРР•" : "РќРћР РњРђ");
     return warn;
 }
+
