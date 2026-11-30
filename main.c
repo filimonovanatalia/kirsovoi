@@ -7,7 +7,7 @@
 
 double read_value(int index);
 double calc_q(double current, double previous);
-int check_state(double q, int* run);
+int check_state(double q, int current_run);
 
 int main(void)
 {
@@ -21,7 +21,6 @@ int main(void)
     double x1, x2, x3, x4, x5;
     double q3, q4, q5;
     int warn;
-    int i;
 
     /* --- Компонент APP --- */
     printf("APP:\n");
@@ -36,13 +35,17 @@ int main(void)
     q5 = calc_q(x5, x3);
 
     run = 0; warn = 0;
-    if (check_state(q3, &run)) { warn = 1; printf("  Q[3] = %.6f  ПРЕДУПРЕЖДЕНИЕ\n", q3); }
+
+    run = check_state(q3, run);
+    if (run >= 2) { warn = 1; printf("  Q[3] = %.6f  ПРЕДУПРЕЖДЕНИЕ\n", q3); }
     else { printf("  Q[3] = %.6f  НОРМА\n", q3); }
 
-    if (check_state(q4, &run)) { warn = 1; printf("  Q[4] = %.6f  ПРЕДУПРЕЖДЕНИЕ\n", q4); }
+    run = check_state(q4, run);
+    if (run >= 2) { warn = 1; printf("  Q[4] = %.6f  ПРЕДУПРЕЖДЕНИЕ\n", q4); }
     else { printf("  Q[4] = %.6f  НОРМА\n", q4); }
 
-    if (check_state(q5, &run)) { warn = 1; printf("  Q[5] = %.6f  ПРЕДУПРЕЖДЕНИЕ\n", q5); }
+    run = check_state(q5, run);
+    if (run >= 2) { warn = 1; printf("  Q[5] = %.6f  ПРЕДУПРЕЖДЕНИЕ\n", q5); }
     else { printf("  Q[5] = %.6f  НОРМА\n", q5); }
 
     a = warn;
@@ -61,13 +64,17 @@ int main(void)
     q5 = calc_q(x5, x3);
 
     run = 0; warn = 0;
-    if (check_state(q3, &run)) { warn = 1; printf("  Q[3] = %.6f  ПРЕДУПРЕЖДЕНИЕ\n", q3); }
+
+    run = check_state(q3, run);
+    if (run >= 2) { warn = 1; printf("  Q[3] = %.6f  ПРЕДУПРЕЖДЕНИЕ\n", q3); }
     else { printf("  Q[3] = %.6f  НОРМА\n", q3); }
 
-    if (check_state(q4, &run)) { warn = 1; printf("  Q[4] = %.6f  ПРЕДУПРЕЖДЕНИЕ\n", q4); }
+    run = check_state(q4, run);
+    if (run >= 2) { warn = 1; printf("  Q[4] = %.6f  ПРЕДУПРЕЖДЕНИЕ\n", q4); }
     else { printf("  Q[4] = %.6f  НОРМА\n", q4); }
 
-    if (check_state(q5, &run)) { warn = 1; printf("  Q[5] = %.6f  ПРЕДУПРЕЖДЕНИЕ\n", q5); }
+    run = check_state(q5, run);
+    if (run >= 2) { warn = 1; printf("  Q[5] = %.6f  ПРЕДУПРЕЖДЕНИЕ\n", q5); }
     else { printf("  Q[5] = %.6f  НОРМА\n", q5); }
 
     b = warn;
@@ -86,19 +93,21 @@ int main(void)
     q5 = calc_q(x5, x3);
 
     run = 0; warn = 0;
-    if (check_state(q3, &run)) { warn = 1; printf("  Q[3] = %.6f  ПРЕДУПРЕЖДЕНИЕ\n", q3); }
+
+    run = check_state(q3, run);
+    if (run >= 2) { warn = 1; printf("  Q[3] = %.6f  ПРЕДУПРЕЖДЕНИЕ\n", q3); }
     else { printf("  Q[3] = %.6f  НОРМА\n", q3); }
 
-    if (check_state(q4, &run)) { warn = 1; printf("  Q[4] = %.6f  ПРЕДУПРЕЖДЕНИЕ\n", q4); }
+    run = check_state(q4, run);
+    if (run >= 2) { warn = 1; printf("  Q[4] = %.6f  ПРЕДУПРЕЖДЕНИЕ\n", q4); }
     else { printf("  Q[4] = %.6f  НОРМА\n", q4); }
 
-    if (check_state(q5, &run)) { warn = 1; printf("  Q[5] = %.6f  ПРЕДУПРЕЖДЕНИЕ\n", q5); }
+    run = check_state(q5, run);
+    if (run >= 2) { warn = 1; printf("  Q[5] = %.6f  ПРЕДУПРЕЖДЕНИЕ\n", q5); }
     else { printf("  Q[5] = %.6f  НОРМА\n", q5); }
 
     c = warn;
     printf("  Состояние: %s\n\n", warn ? "ПРЕДУПРЕЖДЕНИЕ" : "НОРМА");
-
-    /* --- Проверка инцидента (Два из трёх) --- */
     printf("Проверка инцидента (Два из трёх):\n");
     if ((a && b) || (a && c) || (b && c))
         printf("Инцидент зафиксирован!\n");
@@ -123,25 +132,21 @@ double calc_q(double current, double previous)
 {
     double d;
     if (previous == 0.0) {
-        return NAN; /* Защита от деления на ноль */
+        return NAN;
     }
     d = (current - previous) / previous;
     return d * d;
 }
 
-int check_state(double q, int* run)
+int check_state(double q, int current_run)
 {
     if (isnan(q)) {
-        *run = 0;
         return 0;
     }
     if (fabs(q) > L_THRESHOLD) {
-        (*run)++;
-        if (*run >= 2) return 1;
+        return current_run + 1;
     }
     else {
-        *run = 0;
+        return 0;
     }
-    return 0;
 }
-
