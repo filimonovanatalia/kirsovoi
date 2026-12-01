@@ -1,152 +1,55 @@
-﻿#define _CRT_SECURE_NO_WARNINGS
+﻿#include <stdio.h>
 #include <locale.h>
-#include <stdio.h>
-#include <math.h>
 
-#define L_THRESHOLD 1.0
+#define K 2      /* лаг относительного изменения */
+#define L 1.0    /* порог отклонения */
+#define N 5      /* число тестовых значений на компонент */
 
-double read_value(int index);
-double calc_q(double current, double previous);
-int check_state(double q, int current_run);
+int measurement(const char* name);
 
-int main(void)
-{
-    setlocale(LC_ALL, "Russian");
+int main(void) {
+    setlocale(LC_ALL, "Russian"); /* русские тексты в консоли Windows */
 
-    printf("Программа контроля облачной инфраструктуры.\n");
-    printf("Рассчитывает производные показатели и определяет состояние компонентов.\n\n");
+    printf("КТ1, вариант 29: показатель Q и правило серии отклонений\n");
+    printf("k = %d, L = %.1f\n\n", K, L);
 
-    int a, b, c;
-    int run;
-    double x1, x2, x3, x4, x5;
-    double q3, q4, q5;
-    int warn;
-
-    /* --- Компонент APP --- */
-    printf("APP:\n");
-    x1 = read_value(1);
-    x2 = read_value(2);
-    x3 = read_value(3);
-    x4 = read_value(4);
-    x5 = read_value(5);
-
-    q3 = calc_q(x3, x1);
-    q4 = calc_q(x4, x2);
-    q5 = calc_q(x5, x3);
-
-    run = 0; warn = 0;
-
-    run = check_state(q3, run);
-    if (run >= 2) { warn = 1; printf("  Q[3] = %.6f  ПРЕДУПРЕЖДЕНИЕ\n", q3); }
-    else { printf("  Q[3] = %.6f  НОРМА\n", q3); }
-
-    run = check_state(q4, run);
-    if (run >= 2) { warn = 1; printf("  Q[4] = %.6f  ПРЕДУПРЕЖДЕНИЕ\n", q4); }
-    else { printf("  Q[4] = %.6f  НОРМА\n", q4); }
-
-    run = check_state(q5, run);
-    if (run >= 2) { warn = 1; printf("  Q[5] = %.6f  ПРЕДУПРЕЖДЕНИЕ\n", q5); }
-    else { printf("  Q[5] = %.6f  НОРМА\n", q5); }
-
-    a = warn;
-    printf("  Состояние: %s\n\n", warn ? "ПРЕДУПРЕЖДЕНИЕ" : "НОРМА");
-
-    /* --- Компонент SSD --- */
-    printf("SSD:\n");
-    x1 = read_value(1);
-    x2 = read_value(2);
-    x3 = read_value(3);
-    x4 = read_value(4);
-    x5 = read_value(5);
-
-    q3 = calc_q(x3, x1);
-    q4 = calc_q(x4, x2);
-    q5 = calc_q(x5, x3);
-
-    run = 0; warn = 0;
-
-    run = check_state(q3, run);
-    if (run >= 2) { warn = 1; printf("  Q[3] = %.6f  ПРЕДУПРЕЖДЕНИЕ\n", q3); }
-    else { printf("  Q[3] = %.6f  НОРМА\n", q3); }
-
-    run = check_state(q4, run);
-    if (run >= 2) { warn = 1; printf("  Q[4] = %.6f  ПРЕДУПРЕЖДЕНИЕ\n", q4); }
-    else { printf("  Q[4] = %.6f  НОРМА\n", q4); }
-
-    run = check_state(q5, run);
-    if (run >= 2) { warn = 1; printf("  Q[5] = %.6f  ПРЕДУПРЕЖДЕНИЕ\n", q5); }
-    else { printf("  Q[5] = %.6f  НОРМА\n", q5); }
-
-    b = warn;
-    printf("  Состояние: %s\n\n", warn ? "ПРЕДУПРЕЖДЕНИЕ" : "НОРМА");
-
-    /* --- Компонент LOG --- */
-    printf("LOG:\n");
-    x1 = read_value(1);
-    x2 = read_value(2);
-    x3 = read_value(3);
-    x4 = read_value(4);
-    x5 = read_value(5);
-
-    q3 = calc_q(x3, x1);
-    q4 = calc_q(x4, x2);
-    q5 = calc_q(x5, x3);
-
-    run = 0; warn = 0;
-
-    run = check_state(q3, run);
-    if (run >= 2) { warn = 1; printf("  Q[3] = %.6f  ПРЕДУПРЕЖДЕНИЕ\n", q3); }
-    else { printf("  Q[3] = %.6f  НОРМА\n", q3); }
-
-    run = check_state(q4, run);
-    if (run >= 2) { warn = 1; printf("  Q[4] = %.6f  ПРЕДУПРЕЖДЕНИЕ\n", q4); }
-    else { printf("  Q[4] = %.6f  НОРМА\n", q4); }
-
-    run = check_state(q5, run);
-    if (run >= 2) { warn = 1; printf("  Q[5] = %.6f  ПРЕДУПРЕЖДЕНИЕ\n", q5); }
-    else { printf("  Q[5] = %.6f  НОРМА\n", q5); }
-
-    c = warn;
-    printf("  Состояние: %s\n\n", warn ? "ПРЕДУПРЕЖДЕНИЕ" : "НОРМА");
-    printf("Проверка инцидента (Два из трёх):\n");
-    if ((a && b) || (a && c) || (b && c))
-        printf("Инцидент зафиксирован!\n");
-    else
-        printf("Инцидентов не обнаружено. Все системы в норме.\n");
-
+    measurement("SSD");
+    measurement("APP");
+    measurement("LOG");
     return 0;
 }
 
-double read_value(int index)
-{
-    double val;
-    printf("  X[%d] = ", index);
-    if (scanf("%lf", &val) != 1) {
-        printf("  Ошибка ввода!\n");
-        return 0.0;
+/* Ввод пяти значений одного компонента, расчёт Q и правила серии */
+int measurement(const char* name) {
+    double prev2 = 0.0, prev1 = 0.0, x;
+    int run = 0; /* сколько измерений подряд |Q| > L */
+
+    printf("%s:\n", name);
+    for (int i = 1; i <= N; i++) {
+        printf("X[%d] = ", i);
+        if (scanf("%lf", &x) != 1) {
+            printf("Ошибка ввода\n");
+            return 1;
+        }
+        if (i > K) {
+            double rel = (x - prev2) / prev2; /* (X[i] - X[i-k]) / X[i-k] */
+            double q = rel * rel;             /* Q[i] = rel^2 */
+            if (q > L)
+                run++;
+            else
+                run = 0;
+            if (run >= 2)
+                printf("   Q[%d] = %.4f   ПРЕДУПРЕЖДЕНИЕ\n", i, q);
+            else
+                printf("   Q[%d] = %.4f   НОРМА\n", i, q);
+        }
+        prev2 = prev1;
+        prev1 = x;
     }
-    return val;
+    printf("\n");
+    return 0;
 }
 
-double calc_q(double current, double previous)
-{
-    double d;
-    if (previous == 0.0) {
-        return NAN;
-    }
-    d = (current - previous) / previous;
-    return d * d;
-}
 
-int check_state(double q, int current_run)
-{
-    if (isnan(q)) {
-        return 0;
-    }
-    if (fabs(q) > L_THRESHOLD) {
-        return current_run + 1;
-    }
-    else {
-        return 0;
-    }
-}
+
+
