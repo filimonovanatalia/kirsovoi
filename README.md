@@ -137,6 +137,8 @@ $$Q[i] = \left( \frac{X[i] - X[i-k]}{X[i-k]} \right)^2, \quad X[i-k] \neq 0$$
     LOG: Q = 0.000395 | НОРМА
     -> Инцидентов нет
 
+<img width="1103" height="639" alt="image" src="https://github.com/user-attachments/assets/fe639c49-fac8-4ce1-85fb-7453b7583104" />
+
 #### Сравнение ручного расчёта и программы:
 
 | Отсчёт | Компоненты | Ручной расчёт $Q$ | Вывод программы $Q$ | Статус |
