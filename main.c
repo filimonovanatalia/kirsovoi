@@ -5,15 +5,15 @@
 
 #define N 5
 
-float calc_q(float x_curr, float x_prev);
-int get_state(float q_prev, float q_curr, float l);
-int is_incident(int st_ssd, int st_app, int st_log);
-
 typedef struct {
     int time;
     int type;
     float value;
 } Incident;
+
+float calc_q(float x_curr, float x_prev);
+int check_state(float q_prev, float q_curr, float l);
+int is_incident(int st_ssd, int st_app, int st_log);
 
 int main(void) {
     int k = 2;
@@ -26,13 +26,10 @@ int main(void) {
     float ssd[N], app[N], log_v[N];
     Incident inc;
 
-    setlocale(LC_ALL, "");
+    setlocale(LC_CTYPE, "Russian");
 
-    printf("Программа анализа телеметрии облачной инфраструктуры.\n"
-        "Назначение: ввод телеметрических измерений, расчет производных показателей Q,\n"
-        "определение состояния компонентов и регистрация инцидентов.\n"
-        "Вариант 29 (компоненты: SSD, APP, LOG)\n"
-        "Параметры: k = %d; L = %.1f; D = %d\n\n", k, L, D);
+    printf("Программа вычисляет производный показатель Q телеметрии, определяет состояние компонентов SSD/APP/LOG и проверяет инциденты по правилу \"два из трех\".\n"
+        "Вариант 29 | Параметры: k = %d; L = %.1f; D = %d\n\n", k, L, D);
 
     printf("Введите %d отсчетов для компонента SSD через пробел:\n", N);
     for (i = 0; i < N; i++) {
@@ -65,21 +62,21 @@ int main(void) {
         printf("--- Отсчет %d (в паре с отсчетом %d) ---\n", t, t - k);
 
         q_ssd = calc_q(ssd[i], ssd[i - k]);
-        state_ssd = get_state(prev_q_ssd, q_ssd, L);
+        state_ssd = check_state(prev_q_ssd, q_ssd, L);
         prev_q_ssd = q_ssd;
         printf("SSD: X[%d]=%.1f, X[%d]=%.1f -> Q = %.6f | %s\n",
             t, ssd[i], t - k, ssd[i - k], q_ssd,
             (state_ssd == 1) ? "ПРЕДУПРЕЖДЕНИЕ" : "НОРМА");
 
         q_app = calc_q(app[i], app[i - k]);
-        state_app = get_state(prev_q_app, q_app, L);
+        state_app = check_state(prev_q_app, q_app, L);
         prev_q_app = q_app;
         printf("APP: X[%d]=%.1f, X[%d]=%.1f -> Q = %.6f | %s\n",
             t, app[i], t - k, app[i - k], q_app,
             (state_app == 1) ? "ПРЕДУПРЕЖДЕНИЕ" : "НОРМА");
 
         q_log = calc_q(log_v[i], log_v[i - k]);
-        state_log = get_state(prev_q_log, q_log, L);
+        state_log = check_state(prev_q_log, q_log, L);
         prev_q_log = q_log;
         printf("LOG: X[%d]=%.1f, X[%d]=%.1f -> Q = %.6f | %s\n",
             t, log_v[i], t - k, log_v[i - k], q_log,
@@ -110,7 +107,7 @@ int main(void) {
  */
 float calc_q(float x_curr, float x_prev) {
     float diff;
-    if (fabsf(x_prev) < 1e-6f) {
+    if (fabsf(x_prev) < 0.000001f) {
         return 0.0f;
     }
     diff = (x_curr - x_prev) / x_prev;
@@ -118,11 +115,11 @@ float calc_q(float x_curr, float x_prev) {
 }
 
 /*
- * Определение состояния компонента по правилу «два подряд |Q| > L».
+ * Проверка состояния компонента по правилу «два подряд |Q| > L».
  * Параметры: q_prev — предыдущее Q, q_curr — текущее Q, l — порог L.
  * Возвращает: 1 (ПРЕДУПРЕЖДЕНИЕ) или 0 (НОРМА).
  */
-int get_state(float q_prev, float q_curr, float l) {
+int check_state(float q_prev, float q_curr, float l) {
     if (fabsf(q_prev) > l && fabsf(q_curr) > l) {
         return 1;
     }
@@ -135,5 +132,7 @@ int get_state(float q_prev, float q_curr, float l) {
  * Возвращает: 1 при наличии инцидента, иначе 0.
  */
 int is_incident(int st_ssd, int st_app, int st_log) {
-    return (st_ssd != 0) + (st_app != 0) + (st_log != 0) >= 2;
+    int cnt = (st_ssd != 0) + (st_app != 0) + (st_log != 0);
+    return cnt >= 2;
 }
+
