@@ -152,7 +152,8 @@ $$\text{Incident} = (S_{\text{SSD}} \land S_{\text{APP}}) \lor (S_{\text{SSD}} \
 
 ## 7. Скриншот работы программы
 
-![Результат работы программы в консоли](console.png)
+<img width="1358" height="725" alt="image" src="https://github.com/user-attachments/assets/25d69a60-635a-49a3-9d86-714e4f8fb880" />
+
 
 ## 8. Перечень функций
 
