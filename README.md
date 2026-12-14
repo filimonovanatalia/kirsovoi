@@ -148,7 +148,8 @@ $$\text{Incident} = (S_{\text{SSD}} \land S_{\text{APP}}) \lor (S_{\text{SSD}} \
 
 ## 6. Блок-схема алгоритма
 
-![Блок-схема алгоритма преобразования данных](flowchart.png)
+<img width="521" height="2015" alt="image" src="https://github.com/user-attachments/assets/9772eca6-f3c9-45f1-a230-6679ed00f333" />
+
 
 ## 7. Скриншот работы программы
 
