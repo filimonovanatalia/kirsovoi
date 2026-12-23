@@ -148,3 +148,4 @@ int is_incident(int st_ssd, int st_app, int st_log) {
     return cnt >= 2;
 }
 
+
