@@ -151,8 +151,6 @@ $$\text{Incident} = (S_{\text{SSD}} \land S_{\text{APP}}) \lor (S_{\text{SSD}} \
 
 ## 7. Примеры работы программы
 
-<!-- СЮДА ПЕРЕТАЩИТЬ СКРИНШОТ КОНСОЛИ (работы программы) -->
-
 Вывод программы на файле `data/telemetry_incident.txt` (`k = 2`, `L = 1.00`, `D = 10`):
 
 ```text
@@ -236,16 +234,24 @@ $$\text{Incident} = (S_{\text{SSD}} \land S_{\text{APP}}) \lor (S_{\text{SSD}} \
 
 ## 10. Сборка и запуск
 
-**В Microsoft Visual Studio:**
-1. Открыть решение `kirsovoi.sln`.
-2. Выбрать конфигурацию `Debug`, платформу `x64`.
-3. Выполнить сборку и запуск (`Ctrl + F5`).
+**Среда разработки:** Microsoft Visual Studio (компилятор MSVC, язык Си).
 
-**Из командной строки Developer Command Prompt for VS (MSVC):**
-```cmd
-cl /TC /W4 /Fe:kirsovoi.exe main.c telemetry.c
-kirsovoi.exe
-```
+1. Открыть решение `kirsovoi.sln` в Microsoft Visual Studio.
+2. Выбрать конфигурацию `Debug` и платформу `x64`.
+3. Выполнить сборку и запуск проекта (`Ctrl + F5`).
+
+**Данные для проверки (ручной ввод — пункт 2 меню, или файл `data/telemetry_incident.txt` — пункт 1 меню):**
+
+| Компонент | Значения (5 отсчётов с аномалией) |
+| :--- | :--- |
+| `SSD` | `20.0 20.0 45.0 45.0 20.0` |
+| `APP` | `25.0 25.0 55.0 55.0 25.0` |
+| `LOG` | `30.0 30.0 32.0 31.0 30.0` |
+
+**Скриншот работы программы в консоли Microsoft Visual Studio:**
+
+<img width="980" height="2098" alt="kt3_console" src="https://github.com/user-attachments/assets/1fb2a411-da52-400d-85d6-8d3368a100d8" />
+
 
 ## Этап 3 (КТ3)
 
