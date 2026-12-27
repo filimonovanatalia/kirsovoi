@@ -409,6 +409,6 @@ void print_analysis_results(const AnalysisResult *res, const AnalysisConfig *cfg
 				res->incidents[i].value);
 		}
 	}
-printf("================================================================\n\n");
+    printf("================================================================\n\n");
 }
 
